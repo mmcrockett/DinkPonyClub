@@ -10,11 +10,11 @@ class InstallTest < ApplicationSystemTestCase
       window.dispatchEvent(event)
     JS
 
-    assert_selector 'button[title="Install Dink Pony Club"]', visible: true
+    assert_selector 'button[title="Install Dink Pony Club"]', visible: :visible
 
-    find('button[title="Install Dink Pony Club"]').click
+    click_button 'Install App'
 
     assert page.evaluate_script('window.dpcPromptCalled')
-    assert_no_selector 'button[title="Install Dink Pony Club"]', visible: true
+    assert_no_selector 'button[title="Install Dink Pony Club"]', visible: :visible
   end
 end

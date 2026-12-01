@@ -13,13 +13,13 @@ class ScheduleAvailabilityTest < ApplicationSystemTestCase
     end
 
     within("##{dom_id(match_nights(:fall_upcoming))}") do
-      assert_selector 'input[type=radio][value=maybe]:checked', visible: false
+      assert_selector 'input[type=radio][value=maybe]:checked', visible: :all
     end
 
     visit season_match_nights_path(seasons(:fall))
 
     within("##{dom_id(match_nights(:fall_upcoming))}") do
-      assert_selector 'input[type=radio][value=maybe]:checked', visible: false
+      assert_selector 'input[type=radio][value=maybe]:checked', visible: :all
     end
   end
 
@@ -46,7 +46,7 @@ class ScheduleAvailabilityTest < ApplicationSystemTestCase
       first('label', text: 'Rather not', visible: :all).click
     end
 
-    assert_selector "#{selector}[value=thumbs_down]:checked", visible: false
+    assert_selector "#{selector}[value=thumbs_down]:checked", visible: :all
     page.document.synchronize do
       saved = slot.slot_availabilities.find_by!(player: players(:ada)).preference
       raise Capybara::ExpectationNotMet, "preference still #{saved}" unless saved == 'thumbs_down'
