@@ -15,7 +15,11 @@ class HomeTest < ApplicationSystemTestCase
     end
 
     assert_current_path root_path
-    availability = MatchAvailability.find_by(match_night: match_nights(:fall_upcoming), player: players(:ada))
+    availability = nil
+    page.document.synchronize do
+      availability = MatchAvailability.find_by!(match_night: match_nights(:fall_upcoming), player: players(:ada))
+      raise Capybara::ExpectationNotMet, "availability still #{availability.status}" unless availability.status == 'out'
+    end
 
     assert_equal 'out', availability.status
   end
