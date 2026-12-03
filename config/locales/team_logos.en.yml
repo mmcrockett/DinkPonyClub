@@ -1,0 +1,8 @@
+en:
+  team_logos:
+    edit: "Edit team logo"
+    choose: "Choose a new logo"
+    hint: "PNG, JPEG or WebP, up to 1 MB. A square image works best. The logo is shared across seasons."
+    save: "Save logo"
+    saved: "Team logo updated."
+    invalid: "Choose a PNG, JPEG or WebP image up to 1 MB."

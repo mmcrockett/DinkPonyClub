@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 class Team < ApplicationRecord
+  LOGO_TYPES = %w[image/png image/jpeg image/webp].freeze
+  MAX_LOGO_BYTES = 1.megabyte
+
+  has_one_attached :logo
+
   has_many :roster_spots, dependent: :destroy
   has_many :players, through: :roster_spots
   has_many :seasons, -> { distinct }, through: :roster_spots
