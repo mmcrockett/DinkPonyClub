@@ -14,6 +14,20 @@
       </div>
     </div>
 
+    <% if can_edit_team_logo?(@season, @team) %>
+      <details>
+        <summary class="cursor-pointer text-sm font-semibold text-dpc-navy underline"><%= t('team_logos.edit') %></summary>
+        <%= form_with model: @team, url: season_team_logo_path(@season, @team), method: :patch,
+                      class: 'mt-3 flex flex-col items-start gap-2' do |form| %>
+          <%= form.label :logo, t('team_logos.choose'), class: 'text-sm font-semibold' %>
+          <%= form.file_field :logo, accept: Team::LOGO_TYPES.join(','), required: true,
+                              aria: { describedby: 'team-logo-hint' }, class: 'max-w-full text-sm' %>
+          <p id="team-logo-hint" class="text-sm text-gray-600"><%= t('team_logos.hint') %></p>
+          <%= form.submit t('team_logos.save'), class: 'btn btn-primary' %>
+        <% end %>
+      </details>
+    <% end %>
+
     <% if @row %>
       <dl class="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <% [[t('.rank'), @rank], [t('.record'), @row.record],
