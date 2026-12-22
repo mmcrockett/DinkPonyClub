@@ -39,6 +39,14 @@ module Admin
       assert_select "a[href='#{admin_roster_path(season: season)}']"
     end
 
+    test 'links admins to Elo settings' do
+      sign_in_as players(:zoe)
+
+      get admin_root_path
+
+      assert_select "a[href='#{admin_elo_setting_path}']"
+    end
+
     test 'asks an admin to create a season first when none exists' do
       sign_in_as players(:zoe)
       Season.destroy_all
@@ -46,7 +54,8 @@ module Admin
       get admin_root_path
 
       assert_response :success
-      assert_select 'nav[aria-label=Admin]', count: 0
+      assert_select "a[href='#{admin_elo_setting_path}']"
+      assert_select "a[href='#{admin_fees_path}']", count: 0
       assert_select 'p', text: 'Create a season first.'
     end
 

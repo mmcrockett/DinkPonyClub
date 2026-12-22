@@ -78,6 +78,9 @@ Rails.application.routes.draw do
     resource :payment_requests, only: %i[create]
     resource :announcement, only: %i[new create]
     resource :player_import, only: %i[new create]
+    resource :elo_setting, only: %i[show update] do
+      get :preview, on: :collection
+    end
     resources :fees, only: %i[index create destroy]
     resources :schools, only: %i[index create update destroy]
     resource :roster, only: %i[show update]

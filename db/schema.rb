@@ -64,6 +64,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_090134) do
     t.index ["match_slot_id"], name: "index_court_assignments_on_match_slot_id"
   end
 
+  create_table "elo_settings", force: :cascade do |t|
+    t.integer "k_factor", default: 24, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "fees", force: :cascade do |t|
     t.integer "season_id", null: false
     t.string "name", limit: 100, null: false
