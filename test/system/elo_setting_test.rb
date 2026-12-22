@@ -44,6 +44,23 @@ class EloSettingTest < ApplicationSystemTestCase
     assert_selector 'output', text: '10'
   end
 
+  test 'dynamic checkbox previews and saves the selected mode' do
+    sign_in_as players(:zoe), return_to: admin_elo_setting_path
+    player_id = players(:ada).id
+    dynamic_rating = PlayerRatings.new(@season, k_factor: 24, dynamic: true).for(player_id).elo.round
+
+    check 'Dynamic'
+
+    assert_selector '[data-range-value-target=previewDynamic]', text: 'DYNAMIC'
+    assert_selector "[data-player-id='#{player_id}'][data-range-value-target='previewRating']",
+                    text: dynamic_rating.to_s
+    assert_not EloSetting.current.dynamic?
+    click_button 'Save K factor'
+
+    assert_text 'Elo K factor saved. Ratings will update across all seasons.'
+    assert_predicate EloSetting.current.reload, :dynamic?
+  end
+
   test 'an unavailable sample asks the admin to reload' do
     sign_in_as players(:zoe), return_to: admin_elo_setting_path
     page.execute_script <<~JS

@@ -5,6 +5,7 @@ class EloSettingTest < ActiveSupport::TestCase
     setting = EloSetting.current
 
     assert_equal EloSetting::DEFAULT_K_FACTOR, setting.k_factor
+    assert_not setting.dynamic?
     assert_equal setting, EloSetting.current
   end
 
@@ -15,6 +16,13 @@ class EloSettingTest < ActiveSupport::TestCase
     assert setting.update(k_factor: 30)
     assert_not setting.update(k_factor: 4)
     assert_not setting.update(k_factor: 31)
+  end
+
+  test 'dynamic accepts booleans and checkbox values but rejects invalid raw input' do
+    setting = EloSetting.current
+
+    [true, false, 1, 0, '1', '0'].each { |value| assert setting.update(dynamic: value) }
+    [nil, '', 'invalid'].each { |value| assert_not setting.update(dynamic: value) }
   end
 
   test 'reading an existing setting does not attempt an insert' do

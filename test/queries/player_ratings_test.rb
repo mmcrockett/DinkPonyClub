@@ -136,6 +136,61 @@ class PlayerRatingsTest < ActiveSupport::TestCase
     assert_in_delta 1506, PlayerRatings.new(@season).for(@ada.id).elo
   end
 
+  test 'dynamic K tapers from the selected value to half after 40 average prior games' do
+    games = Array.new(42) do |index|
+      lineup = Lineup.find_or_create_by!(match: matches(:scorecard_match), position: (index / 3) + 1)
+      Game.create!(lineup: lineup, number: (index % 3) + 1,
+                   home_score: index.even? ? 11 : 9, away_score: index.even? ? 9 : 11,
+                   home_player_a: @ada, home_player_b: players(:grace),
+                   away_player_a: @sam, away_player_b: players(:ben))
+    end
+    ratings = PlayerRatings.new(@season, k_factor: 24, dynamic: true)
+    home_advantage = 0.0
+    factors = games.map do |game|
+      expected = 1 / (1 + (10**(-home_advantage / 400.0)))
+      delta = ratings.change_for(game.id, @ada.id).elo
+      home_advantage += 2 * delta
+      delta / ((game.home_score > game.away_score ? 1.0 : 0.0) - expected)
+    end
+
+    assert_in_delta 24, factors[0]
+    assert_in_delta 23.7, factors[1]
+    assert_in_delta 12.3, factors[39]
+    assert_in_delta 12, factors[40]
+    assert_in_delta 12, factors[41]
+  end
+
+  test 'dynamic K uses average experience and keeps player changes zero-sum' do
+    play(11, 9)
+    play(9, 11, number: 2)
+    game = play(11, 9, number: 3)
+    game.update!(away_player_b: players(:zoe))
+    ratings = PlayerRatings.new(@season, k_factor: 24, dynamic: true)
+    ids = [@ada.id, players(:grace).id, @sam.id, players(:zoe).id]
+    changes = ids.map { |id| ratings.change_for(game.id, id).elo }
+    before = ids.zip(changes).map { |id, change| ratings.for(id).elo - change }
+    expected = 1 / (1 + (10**(((before[2] + before[3] - before[0] - before[1]) / 2) / 400.0)))
+
+    assert_in_delta 23.55, changes.first / (1 - expected)
+    assert_in_delta changes.first, changes.second
+    assert_in_delta(-changes.first, changes.third)
+    assert_in_delta 0, changes.sum
+  end
+
+  test 'switching dynamic mode recalculates existing games without reusing the fixed cache' do
+    play(11, 9)
+    play(11, 9, number: 2)
+    fixed = PlayerRatings.new(@season).for(@ada.id).elo
+
+    EloSetting.current.update!(dynamic: true)
+    dynamic = PlayerRatings.new(@season).for(@ada.id).elo
+
+    assert_operator dynamic, :<, fixed
+    EloSetting.current.update!(dynamic: false)
+
+    assert_in_delta fixed, PlayerRatings.new(@season).for(@ada.id).elo
+  end
+
   test 'a changed draft rank invalidates the cached replay' do
     Lineup.create!(match: matches(:fall_alpha_bravo), position: 4)
     ranked = roster('Ranked', '2B')
