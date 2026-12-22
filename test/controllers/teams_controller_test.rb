@@ -44,6 +44,78 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".roster a[href='#{season_player_path(seasons(:fall), players(:ada))}']"
   end
 
+  test 'captain can see the team edit link' do
+    get season_team_path(seasons(:fall), teams(:alpha))
+
+    assert_select "a[href='#{edit_season_team_path(seasons(:fall), teams(:alpha))}']", text: 'Edit team'
+  end
+
+  test 'captain renames a team and uploads its logo globally' do
+    logo = Rack::Test::UploadedFile.new(StringIO.new('png-bytes'), 'image/png', original_filename: 'logo.png')
+
+    patch season_team_path(seasons(:fall), teams(:alpha)), params: { team: { name: 'New Alpha', logo: logo } }
+
+    assert_redirected_to edit_season_team_path(seasons(:fall), teams(:alpha))
+    assert_equal 'New Alpha', teams(:alpha).reload.name
+    assert_predicate teams(:alpha).logo, :attached?
+    assert_equal 'New Alpha', seasons(:spring).teams.find(teams(:alpha).id).name
+
+    get season_team_path(seasons(:fall), teams(:alpha))
+
+    assert_select "img[src='#{team_logo_path(teams(:alpha))}']"
+  end
+
+  test 'serves an uploaded team logo inline' do
+    logo = Rack::Test::UploadedFile.new(StringIO.new('png-bytes'), 'image/png', original_filename: 'logo.png')
+    teams(:alpha).logo.attach(logo)
+
+    get team_logo_path(teams(:alpha))
+
+    assert_response :success
+    assert_equal 'image/png', response.media_type
+    assert_equal 'png-bytes', response.body
+  end
+
+  test 'non-captain cannot edit a team' do
+    sign_in_as(players(:grace))
+
+    patch season_team_path(seasons(:fall), teams(:alpha)), params: { team: { name: 'Changed' } }
+
+    assert_redirected_to root_path
+    assert_equal 'Test Team Alpha', teams(:alpha).reload.name
+  end
+
+  test 'captain cannot edit another team' do
+    patch season_team_path(seasons(:fall), teams(:bravo)), params: { team: { name: 'Changed' } }
+
+    assert_redirected_to root_path
+    assert_equal 'Test Team Bravo', teams(:bravo).reload.name
+  end
+
+  test 'captain cannot edit a team outside the selected season' do
+    patch season_team_path(seasons(:scorecard), teams(:alpha)), params: { team: { name: 'Changed' } }
+
+    assert_redirected_to root_path
+    assert_equal 'Test Team Alpha', teams(:alpha).reload.name
+  end
+
+  test 'admin can edit any team' do
+    sign_in_as(players(:zoe))
+
+    patch season_team_path(seasons(:fall), teams(:bravo)), params: { team: { name: 'New Bravo' } }
+
+    assert_redirected_to season_team_path(seasons(:fall), teams(:bravo))
+    assert_equal 'New Bravo', teams(:bravo).reload.name
+  end
+
+  test 'duplicate team name renders the edit form with errors' do
+    patch season_team_path(seasons(:fall), teams(:alpha)), params: { team: { name: teams(:bravo).name } }
+
+    assert_response :unprocessable_content
+    assert_select '.bg-red-50'
+    assert_equal 'Test Team Alpha', teams(:alpha).reload.name
+  end
+
   test 'show lists played and upcoming matches from the team perspective' do
     get season_team_path(seasons(:fall), teams(:bravo))
 

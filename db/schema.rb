@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_090109) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_090134) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -249,6 +249,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_090109) do
     t.string "tagline", limit: 200
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "logo_key"
     t.index ["name"], name: "index_teams_on_name", unique: true
   end
 

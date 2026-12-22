@@ -14,7 +14,9 @@ module TeamsHelper
   end
 
   def team_logo(team, **)
-    path = "team-logos/#{team.name.parameterize}.webp"
+    return image_tag(team_logo_path(team), alt: '', **) if team.logo.attached?
+
+    path = "team-logos/#{team.logo_key.presence || team.name.parameterize}.webp"
     image_tag(path, alt: '', **) if Rails.application.assets.load_path.find(path)
   end
 

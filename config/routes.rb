@@ -17,7 +17,7 @@ Rails.application.routes.draw do
     resource :matchup, only: :show
     resources :match_nights, only: :index, path: 'schedule'
     resources :players, only: %i[index show]
-    resources :teams, only: %i[index show]
+    resources :teams, only: %i[index show edit update]
   end
   resources :matches, only: %i[show edit update] do
     resources :lineups, param: :position, only: [] do
@@ -30,6 +30,7 @@ Rails.application.routes.draw do
   patch 'matches/:match_id/teams/:team_id/lineup', to: 'lineup_plans#update', as: :match_team_lineup
   resources :players, only: %i[index show]
   get 'schools/:id/icon', to: 'school_icons#show', as: :school_icon
+  get 'teams/:id/logo', to: 'team_logos#show', as: :team_logo
   get 'rules', to: 'rules#show', as: :rules
   resources :photos, only: :index
   get 'standings', to: 'standings#show', as: :standings
