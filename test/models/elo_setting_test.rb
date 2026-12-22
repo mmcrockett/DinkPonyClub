@@ -16,4 +16,14 @@ class EloSettingTest < ActiveSupport::TestCase
     assert_not setting.update(k_factor: 4)
     assert_not setting.update(k_factor: 31)
   end
+
+  test 'reading an existing setting does not attempt an insert' do
+    EloSetting.current
+    queries = []
+    callback = ->(*, payload) { queries << payload[:sql] }
+
+    ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') { EloSetting.current }
+
+    assert_empty queries.grep(/\bINSERT\b/i)
+  end
 end
