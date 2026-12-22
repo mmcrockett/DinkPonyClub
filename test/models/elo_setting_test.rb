@@ -18,6 +18,13 @@ class EloSettingTest < ActiveSupport::TestCase
     assert_not setting.update(k_factor: 31)
   end
 
+  test 'dynamic accepts booleans and checkbox values but rejects invalid raw input' do
+    setting = EloSetting.current
+
+    [true, false, 1, 0, '1', '0'].each { |value| assert setting.update(dynamic: value) }
+    [nil, '', 'invalid'].each { |value| assert_not setting.update(dynamic: value) }
+  end
+
   test 'reading an existing setting does not attempt an insert' do
     EloSetting.current
     queries = []

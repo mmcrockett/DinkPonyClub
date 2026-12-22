@@ -53,6 +53,30 @@ module Admin
       assert_select 'th', text: /Current Elo \(K=24\), Dynamic/
     end
 
+    test 'rejects blank and unrecognized dynamic values without changing saved settings' do
+      sign_in_as players(:zoe)
+      EloSetting.current.update!(dynamic: true)
+
+      ['', 'invalid'].each do |dynamic|
+        patch admin_elo_setting_path, params: { elo_setting: { k_factor: '18', dynamic: dynamic } }
+
+        assert_response :unprocessable_content
+        assert_select '.text-red-700', text: /Dynamic/
+        assert_equal 24, EloSetting.current.reload.k_factor
+        assert_predicate EloSetting.current, :dynamic?
+      end
+    end
+
+    test 'omitting dynamic from an update preserves the saved mode' do
+      sign_in_as players(:zoe)
+      EloSetting.current.update!(dynamic: true)
+
+      patch admin_elo_setting_path, params: { elo_setting: { k_factor: '18' } }
+
+      assert_redirected_to admin_elo_setting_path
+      assert_predicate EloSetting.current.reload, :dynamic?
+    end
+
     test 'rejects a K factor outside the slider range' do
       sign_in_as players(:zoe)
 
@@ -105,6 +129,31 @@ module Admin
       assert_equal PlayerRatings.new(seasons(:fall), k_factor: 24, dynamic: true).for(player_id).elo.round,
                    response.parsed_body.fetch(player_id.to_s)
       assert_not EloSetting.current.dynamic?
+    end
+
+    test 'preview rejects blank and unrecognized dynamic values' do
+      sign_in_as players(:zoe)
+
+      ['', 'invalid'].each do |dynamic|
+        get preview_admin_elo_setting_path(season: seasons(:fall).id, k_factor: 24, dynamic: dynamic,
+                                           player_ids: [players(:ada).id.to_s]), as: :json
+
+        assert_response :unprocessable_content
+        assert(response.parsed_body.fetch('errors').any? { |error| error.include?('Dynamic') })
+      end
+    end
+
+    test 'omitting dynamic from preview uses fixed mode even when dynamic is saved' do
+      sign_in_as players(:zoe)
+      EloSetting.current.update!(dynamic: true)
+      player_id = players(:ada).id
+
+      get preview_admin_elo_setting_path(season: seasons(:fall).id, k_factor: 24,
+                                         player_ids: [player_id.to_s]), as: :json
+
+      assert_response :success
+      assert_equal PlayerRatings.new(seasons(:fall), k_factor: 24, dynamic: false).for(player_id).elo.round,
+                   response.parsed_body.fetch(player_id.to_s)
     end
 
     test 'the preview continues to rate displayed players if the sample changes' do
