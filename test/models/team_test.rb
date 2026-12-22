@@ -12,6 +12,24 @@ class TeamTest < ActiveSupport::TestCase
     assert_includes team.errors[:name], 'has already been taken'
   end
 
+  test 'accepts a small supported image as its logo' do
+    teams(:alpha).logo.attach(uploaded_logo('image/png', 'logo.png', 'png-bytes'))
+
+    assert_predicate teams(:alpha), :valid?
+  end
+
+  test 'rejects unsupported and oversized logos' do
+    unsupported = Team.new(name: 'Unsupported Logo')
+    unsupported.logo.attach(uploaded_logo('text/plain', 'logo.txt', 'text'))
+    oversized = Team.new(name: 'Oversized Logo')
+    oversized.logo.attach(uploaded_logo('image/png', 'logo.png', 'x' * (Team::MAX_LOGO_BYTES + 1)))
+
+    assert_not unsupported.valid?
+    assert_not oversized.valid?
+    assert_includes unsupported.errors[:logo], 'must be a PNG, JPEG or WebP image'
+    assert_includes oversized.errors[:logo], 'must be 1 MB or smaller'
+  end
+
   test 'persists across seasons' do
     assert_includes teams(:alpha).seasons, seasons(:fall)
     assert_includes teams(:alpha).seasons, seasons(:spring)
@@ -27,5 +45,11 @@ class TeamTest < ActiveSupport::TestCase
     assert_difference('RosterSpot.count', -2) do
       teams(:bravo).destroy
     end
+  end
+
+  private
+
+  def uploaded_logo(content_type, filename, content)
+    Rack::Test::UploadedFile.new(StringIO.new(content), content_type, original_filename: filename)
   end
 end

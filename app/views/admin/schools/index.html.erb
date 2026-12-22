@@ -19,7 +19,7 @@
 
           <%= form_with model: [:admin, school], class: 'flex min-w-0 flex-1 flex-wrap items-center gap-2' do |form| %>
             <%= form.text_field :name, class: 'form-input min-w-0 flex-1', aria: { label: t('.name') } %>
-            <%= form.file_field :icon, accept: School::ICON_TYPES.join(','), class: 'text-sm' %>
+            <%= form.file_field :icon, accept: School::ICON_TYPES.join(','), class: 'file-input' %>
             <%= form.submit t('.save'), class: 'btn btn-secondary' %>
           <% end %>
 
@@ -54,7 +54,7 @@
 
       <div class="flex flex-col gap-1">
         <%= form.label :icon, t('.icon'), class: 'text-sm font-semibold text-dpc-navy' %>
-        <%= form.file_field :icon, accept: School::ICON_TYPES.join(','), class: 'text-sm' %>
+        <%= form.file_field :icon, accept: School::ICON_TYPES.join(','), class: 'file-input' %>
       </div>
     </div>
 

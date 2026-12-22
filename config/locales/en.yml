@@ -576,6 +576,7 @@ en:
       title: "Teams"
     show:
       back: "All teams"
+      edit: "Edit team"
       rank: "Rank"
       record: "Record"
       diff: "Diff"
@@ -585,6 +586,13 @@ en:
       vs: "vs"
       at: "at"
       not_in_season: "This team isn't part of this season."
+    edit:
+      title: "Edit %{name}"
+      upload: "Upload logo"
+      save: "Save changes"
+      cancel: "Cancel"
+    update:
+      updated: "Team details updated."
   seasons:
     show:
       weeks_played:
@@ -605,6 +613,11 @@ en:
         school_id: "School"
     errors:
       models:
+        team:
+          attributes:
+            logo:
+              invalid: "must be a PNG, JPEG or WebP image"
+              too_big: "must be 1 MB or smaller"
         school:
           attributes:
             icon:
