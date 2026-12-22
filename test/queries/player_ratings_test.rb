@@ -126,6 +126,16 @@ class PlayerRatingsTest < ActiveSupport::TestCase
     assert_equal 2, PlayerRatings.new(@season).for(@ada.id).games
   end
 
+  test 'changing K recalculates existing games and uses a new cached replay' do
+    play(11, 9)
+
+    assert_in_delta 1512, PlayerRatings.new(@season).for(@ada.id).elo
+
+    EloSetting.current.update!(k_factor: 12)
+
+    assert_in_delta 1506, PlayerRatings.new(@season).for(@ada.id).elo
+  end
+
   test 'a changed draft rank invalidates the cached replay' do
     Lineup.create!(match: matches(:fall_alpha_bravo), position: 4)
     ranked = roster('Ranked', '2B')

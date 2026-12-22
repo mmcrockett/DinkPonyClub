@@ -65,6 +65,7 @@ en:
       show:
         title: "Admin"
         fees: "Fees"
+        elo: "Elo"
         email: "Email"
         payments: "Payments"
         schools: "Schools"
@@ -72,6 +73,25 @@ en:
         roster: "Roster"
         no_season: "Create a season first."
         backup_warning: "Database backups are not working: no successful copy to MySQL in the last 3 hours. Check DatabaseBackupJob in the logs."
+    elo_settings:
+      show:
+        title: "Elo settings"
+        subtitle: "Adjust how strongly each game changes player ratings. This applies to every season, including past games."
+        k_factor: "K factor"
+        back: "Back to admin"
+        save: "Save K factor"
+        preview_title: "Rating preview"
+        preview_note: "Sample of the top %{count} rated players in %{season}. Current Elo uses the saved K factor; preview Elo updates as you move the slider."
+        preview_loading: "Updating preview..."
+        preview_error: "The rating preview could not be updated. Try moving the slider again."
+        player: "Player"
+        rated_games: "Games"
+        current_elo: "Current Elo (K=%{k})"
+        preview_elo: "Preview Elo"
+        no_rated_players: "No rated players to preview for %{season} yet."
+        no_season: "Create a season to preview player ratings."
+      update:
+        saved: "Elo K factor saved. Ratings will update across all seasons."
     players:
       create:
         created: "%{name} was added."
