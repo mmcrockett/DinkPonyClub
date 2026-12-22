@@ -52,6 +52,16 @@ module Admin
       assert_equal 24, EloSetting.current.k_factor
     end
 
+    test 'the preview uses the latest season with games' do
+      sign_in_as players(:zoe)
+      Season.create!(name: 'Future', starts_on: seasons(:fall).starts_on + 1.year, lines_per_match: 4)
+
+      get admin_elo_setting_path(season: seasons(:spring).id)
+
+      assert_response :success
+      assert_select 'p', text: /Fall 2026, the latest season with games/
+    end
+
     test 'rejects an invalid preview K factor' do
       sign_in_as players(:zoe)
 

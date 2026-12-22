@@ -2,10 +2,6 @@
 
 module Admin
   class EloSettingsController < ApplicationController
-    include SeasonScoped
-
-    PREVIEW_LIMIT = 10
-
     before_action :require_admin
     before_action :set_elo_setting
 
@@ -23,7 +19,7 @@ module Admin
     end
 
     def preview
-      @season = current_season
+      @season = Season.find_by(id: params[:season])
       setting = EloSetting.new(k_factor: params.expect(:k_factor))
 
       if setting.invalid?
@@ -46,16 +42,12 @@ module Admin
     end
 
     def prepare_preview
-      @season = current_season
+      @season = EloRatingPreview.latest_season
       @preview_rows = preview_rows if @season
     end
 
     def preview_rows
-      ratings = PlayerRatings.new(@season)
-      PlayerStats.new(@season, ratings:).rows
-                 .select { |row| row.rated_games.to_i.positive? }
-                 .sort_by { |row| [-row.rating, row.player.full_name] }
-                 .first(PREVIEW_LIMIT)
+      EloRatingPreview.new(@season).rows
     end
 
     def render_elo_preview(setting)

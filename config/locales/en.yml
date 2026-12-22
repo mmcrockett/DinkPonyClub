@@ -81,15 +81,15 @@ en:
         back: "Back to admin"
         save: "Save K factor"
         preview_title: "Rating preview"
-        preview_note: "Sample of the top %{count} rated players in %{season}. Current Elo uses the saved K factor; preview Elo updates as you move the slider."
+        preview_note: "Sample of %{count} active players across the Elo range in %{season}, the latest season with games. Current Elo uses the saved K factor; preview Elo updates as you move the slider."
         preview_loading: "Updating preview..."
         preview_error: "The rating preview could not be updated. Try moving the slider again."
         player: "Player"
         rated_games: "Games"
         current_elo: "Current Elo (K=%{k})"
         preview_elo: "Preview Elo"
-        no_rated_players: "No rated players to preview for %{season} yet."
-        no_season: "Create a season to preview player ratings."
+        no_rated_players: "No active players with games to preview for %{season}."
+        no_season: "Record a game to preview player ratings."
       update:
         saved: "Elo K factor saved. Ratings will update across all seasons."
     players:
