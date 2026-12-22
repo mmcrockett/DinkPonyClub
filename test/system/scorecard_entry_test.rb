@@ -58,10 +58,7 @@ class ScorecardEntryTest < ApplicationSystemTestCase
     click_on 'Done'
 
     assert_text 'cannot end in a tie'
-
-    click_on 'Done'
-
-    assert_text 'cannot end in a tie'
+    assert_equal %w[11 11], [score_field('home').value, score_field('away').value]
     assert_no_text 'Edit scorecard'
   end
 
