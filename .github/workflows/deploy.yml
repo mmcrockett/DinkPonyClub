@@ -33,7 +33,7 @@ jobs:
 
       - uses: ruby/setup-ruby@7f797815d8adceb1c412e7abefdd1ab4abc47a5f # v1.335.0
         with:
-          ruby-version: "3.4.12"
+          ruby-version: "3.4.13"
           bundler-cache: true
 
       # config/deploy.yml's ssh config intentionally has no explicit `keys:`
