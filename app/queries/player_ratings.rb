@@ -11,7 +11,6 @@ class PlayerRatings
 
   BASE = 1500
   LINE_STEP = 170
-  K = 24
   PUPR_CENTER = 3.5
   ELO_PER_PUPR = 400.0
   MAX_MARGIN_BONUS = 0.5
@@ -23,8 +22,9 @@ class PlayerRatings
 
   include Seeding
 
-  def initialize(season)
+  def initialize(season, k_factor: EloSetting.current.k_factor)
     @season = season
+    @k_factor = k_factor
   end
 
   def for(player_id)
@@ -53,7 +53,7 @@ class PlayerRatings
   end
 
   def cache_key
-    ['player_ratings', @season.id, Date.current.iso8601, *TableFingerprint.for(*INPUT_MODELS)]
+    ['player_ratings', @season.id, @k_factor, Date.current.iso8601, *TableFingerprint.for(*INPUT_MODELS)]
   end
 
   def played_games
@@ -79,7 +79,7 @@ class PlayerRatings
   end
 
   def delta_for(played, home, away)
-    K * multiplier(played) * (outcome(played) - expected(home, away))
+    @k_factor * multiplier(played) * (outcome(played) - expected(home, away))
   end
 
   def side_changes(played, ids, side, delta)

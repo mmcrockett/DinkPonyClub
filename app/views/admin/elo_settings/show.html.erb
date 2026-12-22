@@ -1,0 +1,81 @@
+<% content_for :title, t('.title') %>
+
+<div class="mx-auto flex max-w-2xl flex-col gap-6"
+     data-controller="range-value"
+     data-range-value-preview-url-value="<%= preview_admin_elo_setting_path(season: @preview_season.id) if @preview_season %>"
+     data-range-value-loading-message-value="<%= t('.preview_loading') %>"
+     data-range-value-error-message-value="<%= t('.preview_error') %>"
+     data-range-value-reload-message-value="<%= t('.preview_reload') %>">
+  <div>
+    <h1 class="text-2xl font-extrabold text-dpc-navy"><%= t('.title') %></h1>
+    <p class="text-gray-500"><%= t('.subtitle') %></p>
+  </div>
+
+  <%= form_with model: @elo_setting, url: admin_elo_setting_path, class: 'flex flex-col gap-4' do |form| %>
+    <% if @elo_setting.errors.any? %>
+      <div class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
+        <ul class="list-disc pl-4">
+          <% @elo_setting.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="flex flex-col gap-4 rounded-md bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <%= form.label :k_factor, class: 'text-sm font-semibold text-dpc-navy' %>
+        <output class="font-bold text-dpc-navy" data-range-value-target="output"><%= @elo_setting.k_factor %></output>
+      </div>
+      <%= form.range_field :k_factor, min: EloSetting::MIN_K_FACTOR, max: EloSetting::MAX_K_FACTOR, step: 1,
+                           class: 'w-full accent-dpc-green',
+                           data: { range_value_target: 'input', action: 'input->range-value#update' } %>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <%= link_to t('.back'), admin_root_path, class: 'text-sm font-semibold text-dpc-navy underline' %>
+      <%= form.submit t('.save'), class: 'btn btn-primary' %>
+    </div>
+  <% end %>
+
+  <% if @preview_season && @preview_rows.any? %>
+    <section class="flex flex-col gap-3">
+      <div>
+        <h2 class="font-bold text-dpc-navy"><%= t('.preview_title') %></h2>
+        <p class="text-sm text-gray-500"><%= t('.preview_note', season: @preview_season.name, count: @preview_rows.size) %></p>
+      </div>
+
+      <p role="status" aria-live="polite" class="text-sm text-gray-500" data-range-value-target="previewStatus"></p>
+
+      <div class="overflow-x-auto rounded-md bg-white shadow-sm">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-gray-200 text-xs font-semibold uppercase text-gray-500">
+            <tr>
+              <th class="px-4 py-3"><%= t('.player') %></th>
+              <th class="px-4 py-3 text-right"><%= t('.rated_games') %></th>
+              <th class="px-4 py-3 text-right"><%= t('.current_elo', k: @elo_setting.k_factor) %></th>
+              <th class="px-4 py-3 text-right">
+                <%= t('.preview_elo') %> (K=<span data-range-value-target="previewK"><%= @elo_setting.k_factor %></span>)
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @preview_rows.each do |row| %>
+              <tr class="border-b border-gray-100 last:border-0">
+                <td class="px-4 py-3 font-semibold text-dpc-navy"><%= row.player.full_name %></td>
+                <td class="px-4 py-3 text-right text-gray-500"><%= row.rated_games %></td>
+                <td class="px-4 py-3 text-right"><%= row.rating %></td>
+                <td class="px-4 py-3 text-right font-semibold"
+                    data-player-id="<%= row.player.id %>" data-range-value-target="previewRating"><%= row.rating %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% elsif @preview_season %>
+    <p class="text-sm text-gray-500"><%= t('.no_rated_players', season: @preview_season.name) %></p>
+  <% else %>
+    <p class="text-sm text-gray-500"><%= t('.no_season') %></p>
+  <% end %>
+</div>
