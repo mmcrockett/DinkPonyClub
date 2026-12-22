@@ -22,6 +22,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
+          ruby-version: "3.4.13"
           bundler-cache: true
 
       - name: Scan for common Rails security vulnerabilities using static analysis
@@ -46,6 +47,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
+          ruby-version: "3.4.13"
           bundler-cache: true
 
       - name: Scan for security vulnerabilities in JavaScript dependencies
@@ -68,6 +70,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
+          ruby-version: "3.4.13"
           bundler-cache: true
 
       - name: Prepare RuboCop cache
@@ -108,6 +111,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
+          ruby-version: "3.4.13"
           bundler-cache: true
 
       - name: Run tests
@@ -142,6 +146,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
+          ruby-version: "3.4.13"
           bundler-cache: true
 
       - name: Run System Tests
@@ -191,6 +196,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
+          ruby-version: "3.4.13"
           bundler-cache: true
 
       - name: Point the test env at MySQL
@@ -242,6 +248,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
+          ruby-version: "3.4.13"
           bundler-cache: true
 
       - name: Re-dump the schema from a migration run
