@@ -1,0 +1,50 @@
+<% content_for :title, t('.title', name: @team.name) %>
+
+<div class="mx-auto flex max-w-3xl flex-col gap-6">
+  <%= render 'shared/season_breadcrumb', season: @season %>
+
+  <div>
+    <h1 class="text-2xl font-extrabold text-dpc-navy"><%= t('.title', name: @team.name) %></h1>
+  </div>
+
+  <div class="flex flex-col gap-4 rounded-md bg-white p-5 shadow-sm">
+    <%= form_with model: [@season, @team], class: 'flex flex-col gap-4' do |form| %>
+      <% if @team.errors[:name].any? %>
+        <div class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
+          <%= @team.errors.full_messages_for(:name).to_sentence %>
+        </div>
+      <% end %>
+
+      <div class="flex flex-col gap-1">
+        <%= form.label :name, class: 'text-sm font-semibold text-dpc-navy' %>
+        <%= form.text_field :name, class: 'form-input', maxlength: 100 %>
+      </div>
+
+      <div class="flex items-center justify-end gap-3">
+        <%= link_to t('.cancel'), season_team_path(@season, @team), class: 'text-sm font-semibold text-dpc-navy underline' %>
+        <%= form.submit t('.save'), class: 'btn btn-primary' %>
+      </div>
+    <% end %>
+
+    <%= turbo_frame_tag 'team_logo_editor' do %>
+      <%= form_with model: [@season, @team], class: 'flex flex-col items-start gap-3',
+                    data: { controller: 'photo-upload' } do |form| %>
+        <% if @team.errors[:logo].any? %>
+          <div class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
+            <%= @team.errors.full_messages_for(:logo).to_sentence %>
+          </div>
+        <% elsif notice.present? %>
+          <p role="status" class="text-sm text-dpc-green"><%= notice %></p>
+        <% end %>
+        <%= team_logo(@team, class: 'h-20 w-20 shrink-0 rounded-full object-cover') %>
+        <%= form.label :logo, class: 'text-sm font-semibold text-dpc-navy' %>
+        <%= form.file_field :logo, accept: Team::LOGO_TYPES.join(','), required: true,
+                            data: { photo_upload_target: 'file', action: 'change->photo-upload#upload' },
+                            class: 'file-input' %>
+        <div data-photo-upload-target="submit">
+          <%= form.submit t('.upload'), class: 'btn btn-primary' %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>
