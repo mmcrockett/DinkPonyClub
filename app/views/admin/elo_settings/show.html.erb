@@ -2,9 +2,10 @@
 
 <div class="mx-auto flex max-w-2xl flex-col gap-6"
      data-controller="range-value"
-     data-range-value-preview-url-value="<%= preview_admin_elo_setting_path(season: @season.id) if @season %>"
+     data-range-value-preview-url-value="<%= preview_admin_elo_setting_path(season: @preview_season.id) if @preview_season %>"
      data-range-value-loading-message-value="<%= t('.preview_loading') %>"
-     data-range-value-error-message-value="<%= t('.preview_error') %>">
+     data-range-value-error-message-value="<%= t('.preview_error') %>"
+     data-range-value-reload-message-value="<%= t('.preview_reload') %>">
   <div>
     <h1 class="text-2xl font-extrabold text-dpc-navy"><%= t('.title') %></h1>
     <p class="text-gray-500"><%= t('.subtitle') %></p>
@@ -37,11 +38,11 @@
     </div>
   <% end %>
 
-  <% if @season && @preview_rows.any? %>
+  <% if @preview_season && @preview_rows.any? %>
     <section class="flex flex-col gap-3">
       <div>
         <h2 class="font-bold text-dpc-navy"><%= t('.preview_title') %></h2>
-        <p class="text-sm text-gray-500"><%= t('.preview_note', season: @season.name, count: @preview_rows.size) %></p>
+        <p class="text-sm text-gray-500"><%= t('.preview_note', season: @preview_season.name, count: @preview_rows.size) %></p>
       </div>
 
       <p role="status" aria-live="polite" class="text-sm text-gray-500" data-range-value-target="previewStatus"></p>
@@ -72,8 +73,8 @@
         </table>
       </div>
     </section>
-  <% elsif @season %>
-    <p class="text-sm text-gray-500"><%= t('.no_rated_players', season: @season.name) %></p>
+  <% elsif @preview_season %>
+    <p class="text-sm text-gray-500"><%= t('.no_rated_players', season: @preview_season.name) %></p>
   <% else %>
     <p class="text-sm text-gray-500"><%= t('.no_season') %></p>
   <% end %>

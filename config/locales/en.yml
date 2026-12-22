@@ -84,6 +84,7 @@ en:
         preview_note: "Sample of %{count} active players across the Elo range in %{season}, the latest season with games. Current Elo uses the saved K factor; preview Elo updates as you move the slider."
         preview_loading: "Updating preview..."
         preview_error: "The rating preview could not be updated. Try moving the slider again."
+        preview_reload: "Some preview ratings are no longer available. Reload the page to select a new sample."
         player: "Player"
         rated_games: "Games"
         current_elo: "Current Elo (K=%{k})"

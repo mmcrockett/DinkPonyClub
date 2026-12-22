@@ -13,21 +13,20 @@ module Admin
       if @elo_setting.update(elo_setting_params)
         redirect_to admin_elo_setting_path, notice: t('.saved')
       else
+        @elo_setting.k_factor = @elo_setting.k_factor_in_database
         prepare_preview
         render :show, status: :unprocessable_content
       end
     end
 
     def preview
-      @season = Season.find_by(id: params[:season])
+      @preview_season = Season.find_by(id: params[:season])
       setting = EloSetting.new(k_factor: params.expect(:k_factor))
 
       if setting.invalid?
         render json: { errors: setting.errors.full_messages }, status: :unprocessable_content
-      elsif @season
-        render_elo_preview(setting)
       else
-        render json: {}
+        render_elo_preview(setting, params.expect(player_ids: []))
       end
     end
 
@@ -42,17 +41,29 @@ module Admin
     end
 
     def prepare_preview
-      @season = EloRatingPreview.latest_season
-      @preview_rows = preview_rows if @season
+      @preview_season = EloRatingPreview.latest_season
+      @preview_rows = EloRatingPreview.new(@preview_season).rows if @preview_season
     end
 
-    def preview_rows
-      EloRatingPreview.new(@season).rows
+    def render_elo_preview(setting, player_ids)
+      return render_preview_unavailable unless valid_sample?(player_ids)
+
+      ratings = PlayerRatings.new(@preview_season, k_factor: setting.k_factor)
+      preview = player_ids.index_with { |id| ratings.for(id.to_i)&.elo&.round }
+      return render_preview_unavailable if preview.value?(nil)
+
+      render json: preview
     end
 
-    def render_elo_preview(setting)
-      ratings = PlayerRatings.new(@season, k_factor: setting.k_factor)
-      render json: preview_rows.to_h { |row| [row.player.id, ratings.for(row.player.id).elo.round] }
+    def render_preview_unavailable
+      render json: { error: 'preview_unavailable' }, status: :unprocessable_content
+    end
+
+    def valid_sample?(player_ids)
+      @preview_season && player_ids.size.between?(1, EloRatingPreview::SAMPLE_SIZE) &&
+        player_ids.uniq.size == player_ids.size &&
+        player_ids.all? { |id| id.is_a?(String) && id.match?(/\A[1-9]\d*\z/) } &&
+        Player.where(id: player_ids).count == player_ids.size
     end
   end
 end
