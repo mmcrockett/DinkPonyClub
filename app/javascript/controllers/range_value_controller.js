@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["input", "output", "previewK", "previewRating", "previewStatus"]
-  static values = { previewUrl: String, loadingMessage: String, errorMessage: String, reloadMessage: String }
+  static targets = ["input", "output", "dynamic", "previewK", "previewDynamic", "previewRating", "previewStatus"]
+  static values = { previewUrl: String, dynamicLabel: String, loadingMessage: String, errorMessage: String, reloadMessage: String }
 
   update() {
     this.outputTarget.value = this.inputTarget.value
@@ -13,7 +13,8 @@ export default class extends Controller {
     this.previewRequest = null
     this.previewStatusTarget.textContent = this.loadingMessageValue
     const kFactor = this.inputTarget.value
-    this.previewTimer = setTimeout(() => this.refreshPreview(kFactor), 120)
+    const dynamic = this.dynamicTarget.checked
+    this.previewTimer = setTimeout(() => this.refreshPreview(kFactor, dynamic), 120)
   }
 
   disconnect() {
@@ -22,7 +23,7 @@ export default class extends Controller {
     this.previewRequest = null
   }
 
-  async refreshPreview(kFactor) {
+  async refreshPreview(kFactor, dynamic) {
     const request = new AbortController()
     this.previewRequest = request
     let message = this.errorMessageValue
@@ -30,6 +31,7 @@ export default class extends Controller {
     try {
       const url = new URL(this.previewUrlValue, window.location.href)
       url.searchParams.set("k_factor", kFactor)
+      url.searchParams.set("dynamic", dynamic ? "1" : "0")
       this.previewRatingTargets.forEach((target) => url.searchParams.append("player_ids[]", target.dataset.playerId))
       const response = await fetch(url, { headers: { Accept: "application/json" }, signal: request.signal })
       const ratings = await response.json()
@@ -41,6 +43,7 @@ export default class extends Controller {
 
       this.previewRatingTargets.forEach((target, index) => { target.textContent = String(values[index]) })
       this.previewKTarget.textContent = kFactor
+      this.previewDynamicTarget.textContent = dynamic ? `, ${this.dynamicLabelValue}` : ""
       message = ""
     } catch (error) {
       if (error.name === "AbortError") return

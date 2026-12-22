@@ -5,6 +5,7 @@ class EloSettingTest < ActiveSupport::TestCase
     setting = EloSetting.current
 
     assert_equal EloSetting::DEFAULT_K_FACTOR, setting.k_factor
+    assert_not setting.dynamic?
     assert_equal setting, EloSetting.current
   end
 

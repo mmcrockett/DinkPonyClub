@@ -3,6 +3,7 @@
 <div class="mx-auto flex max-w-2xl flex-col gap-6"
      data-controller="range-value"
      data-range-value-preview-url-value="<%= preview_admin_elo_setting_path(season: @preview_season.id) if @preview_season %>"
+     data-range-value-dynamic-label-value="<%= t('.dynamic') %>"
      data-range-value-loading-message-value="<%= t('.preview_loading') %>"
      data-range-value-error-message-value="<%= t('.preview_error') %>"
      data-range-value-reload-message-value="<%= t('.preview_reload') %>">
@@ -30,6 +31,12 @@
       <%= form.range_field :k_factor, min: EloSetting::MIN_K_FACTOR, max: EloSetting::MAX_K_FACTOR, step: 1,
                            class: 'w-full accent-dpc-green',
                            data: { range_value_target: 'input', action: 'input->range-value#update' } %>
+      <label class="flex items-center gap-2 text-sm font-semibold text-dpc-navy">
+        <%= form.check_box :dynamic, class: 'accent-dpc-green',
+                           data: { range_value_target: 'dynamic', action: 'change->range-value#update' } %>
+        <%= t('.dynamic') %>
+      </label>
+      <p class="text-sm text-gray-500"><%= t('.dynamic_note') %></p>
     </div>
 
     <div class="flex items-center justify-between">
@@ -53,9 +60,11 @@
             <tr>
               <th class="px-4 py-3"><%= t('.player') %></th>
               <th class="px-4 py-3 text-right"><%= t('.rated_games') %></th>
-              <th class="px-4 py-3 text-right"><%= t('.current_elo', k: @elo_setting.k_factor) %></th>
               <th class="px-4 py-3 text-right">
-                <%= t('.preview_elo') %> (K=<span data-range-value-target="previewK"><%= @elo_setting.k_factor %></span>)
+                <%= t('.current_elo', k: @elo_setting.k_factor) %><%= ", #{t('.dynamic')}" if @elo_setting.dynamic? %>
+              </th>
+              <th class="px-4 py-3 text-right">
+                <%= t('.preview_elo') %> (K=<span data-range-value-target="previewK"><%= @elo_setting.k_factor %></span><span data-range-value-target="previewDynamic"><%= ", #{t('.dynamic')}" if @elo_setting.dynamic? %></span>)
               </th>
             </tr>
           </thead>

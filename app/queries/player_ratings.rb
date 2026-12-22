@@ -21,10 +21,11 @@ class PlayerRatings
              %w[games.home_score games.away_score lineups.position matches.season_id games.id]).freeze
 
   include Seeding
+  include DynamicK
 
-  def initialize(season, k_factor: EloSetting.current.k_factor)
+  def initialize(season, k_factor: nil, dynamic: nil)
     @season = season
-    @k_factor = k_factor
+    configure_k(k_factor, dynamic)
   end
 
   def for(player_id)
@@ -53,7 +54,7 @@ class PlayerRatings
   end
 
   def cache_key
-    ['player_ratings', @season.id, @k_factor, Date.current.iso8601, *TableFingerprint.for(*INPUT_MODELS)]
+    ['player_ratings', @season.id, @k_factor, @dynamic, Date.current.iso8601, *TableFingerprint.for(*INPUT_MODELS)]
   end
 
   def played_games
@@ -79,7 +80,7 @@ class PlayerRatings
   end
 
   def delta_for(played, home, away)
-    @k_factor * multiplier(played) * (outcome(played) - expected(home, away))
+    effective_k(home + away) * multiplier(played) * (outcome(played) - expected(home, away))
   end
 
   def side_changes(played, ids, side, delta)

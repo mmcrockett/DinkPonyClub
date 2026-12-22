@@ -14,6 +14,7 @@ module Admin
         redirect_to admin_elo_setting_path, notice: t('.saved')
       else
         @elo_setting.k_factor = @elo_setting.k_factor_in_database
+        @elo_setting.dynamic = @elo_setting.dynamic_in_database
         prepare_preview
         render :show, status: :unprocessable_content
       end
@@ -21,7 +22,7 @@ module Admin
 
     def preview
       @preview_season = Season.find_by(id: params[:season])
-      setting = EloSetting.new(k_factor: params.expect(:k_factor))
+      setting = EloSetting.new(k_factor: params.expect(:k_factor), dynamic: params.fetch(:dynamic, false))
 
       if setting.invalid?
         render json: { errors: setting.errors.full_messages }, status: :unprocessable_content
@@ -37,7 +38,7 @@ module Admin
     end
 
     def elo_setting_params
-      params.expect(elo_setting: %i[k_factor])
+      params.expect(elo_setting: %i[k_factor dynamic])
     end
 
     def prepare_preview
@@ -48,7 +49,7 @@ module Admin
     def render_elo_preview(setting, player_ids)
       return render_preview_unavailable unless valid_sample?(player_ids)
 
-      ratings = PlayerRatings.new(@preview_season, k_factor: setting.k_factor)
+      ratings = PlayerRatings.new(@preview_season, k_factor: setting.k_factor, dynamic: setting.dynamic)
       preview = player_ids.index_with { |id| ratings.for(id.to_i)&.elo&.round }
       return render_preview_unavailable if preview.value?(nil)
 

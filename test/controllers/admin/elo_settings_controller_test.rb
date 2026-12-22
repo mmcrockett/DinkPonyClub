@@ -29,6 +29,30 @@ module Admin
       assert_equal 18, EloSetting.current.k_factor
     end
 
+    test 'saves and disables dynamic mode' do
+      sign_in_as players(:zoe)
+
+      patch admin_elo_setting_path, params: { elo_setting: { k_factor: '18', dynamic: '1' } }
+
+      assert_predicate EloSetting.current.reload, :dynamic?
+      assert_redirected_to admin_elo_setting_path
+
+      patch admin_elo_setting_path, params: { elo_setting: { k_factor: '18', dynamic: '0' } }
+
+      assert_not EloSetting.current.reload.dynamic?
+    end
+
+    test 'a rejected update displays the saved dynamic mode' do
+      sign_in_as players(:zoe)
+      EloSetting.current.update!(dynamic: true)
+
+      patch admin_elo_setting_path, params: { elo_setting: { k_factor: '31', dynamic: '0' } }
+
+      assert_response :unprocessable_content
+      assert_select "input[type=checkbox][name='elo_setting[dynamic]'][checked]"
+      assert_select 'th', text: /Current Elo \(K=24\), Dynamic/
+    end
+
     test 'rejects a K factor outside the slider range' do
       sign_in_as players(:zoe)
 
@@ -63,6 +87,24 @@ module Admin
 
       assert_operator current_rating, :>, preview_rating
       assert_equal 24, EloSetting.current.k_factor
+    end
+
+    test 'previews dynamic mode without saving it' do
+      sign_in_as players(:zoe)
+      play_scorecard_game
+      lineup = Lineup.find_by!(match: matches(:fall_alpha_bravo), position: 2)
+      Game.create!(lineup: lineup, number: 2, home_score: 11, away_score: 9,
+                   home_player_a: players(:ada), home_player_b: players(:grace),
+                   away_player_a: players(:sam), away_player_b: players(:ben))
+      player_id = players(:ada).id
+
+      get preview_admin_elo_setting_path(season: seasons(:fall).id, k_factor: 24, dynamic: 1,
+                                         player_ids: [player_id.to_s]), as: :json
+
+      assert_response :success
+      assert_equal PlayerRatings.new(seasons(:fall), k_factor: 24, dynamic: true).for(player_id).elo.round,
+                   response.parsed_body.fetch(player_id.to_s)
+      assert_not EloSetting.current.dynamic?
     end
 
     test 'the preview continues to rate displayed players if the sample changes' do
