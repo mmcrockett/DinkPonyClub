@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install system deps for bundling (mysql2 native extension)
-        uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # v1.6.3
+        uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # v2.0.4
         with:
           packages: default-libmysqlclient-dev
           version: 1.0
@@ -49,7 +49,7 @@ jobs:
       - name: Prune old image versions in GHCR
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         continue-on-error: true
-        uses: dataaxiom/ghcr-cleanup-action@d52806a0dc70b430571a37da1fde39733ffd640f # v1.2.2
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
           package: dink_pony_club
           delete-untagged: true
